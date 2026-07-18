@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JalSetu | Smart Water Distribution & Leak Detection Portal</title>
+    <!-- Tailwind CSS Script CDN Injection -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Leaflet JS & CSS Asset Sources -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Elegant Sans Serif Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B0F19; color: #E2E8F0; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0F172A; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Active Operations Ticker Control Header -->
+    <header class="bg-[#0F172A] border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center shadow-lg shrink-0 z-10">
+        <div class="flex items-center gap-3">
+            <span class="text-2xl">💧</span>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                    JALSETU <span class="text-xs font-semibold px-2 py-0.5 bg-sky-500/10 text-sky-400 rounded-full border border-sky-500/20">Mira Road Node</span>
+                </h1>
+                <p class="text-[11px] text-slate-400">Smart Geospatial Distribution & Core Infrastructure Control Matrix</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4 mt-2 sm:mt-0">
+            <div class="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-xs flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-slate-400">Project Engine Status:</span>
+                <span class="text-emerald-400 font-semibold font-mono">MVP Sandbox Ready</span>
+            </div>
+            <button onclick="openReportModal()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all duration-200 shadow-md shadow-sky-900/20 cursor-pointer">
+                🚨 Log Manual Leak Alert
+            </button>
+        </div>
+    </header>
+
+    <!-- Master Application Dashboard Split Container -->
+    <main class="flex-grow flex flex-col lg:flex-row overflow-hidden relative">
+        
+        <!-- Map Visualization Canvas Window Workspace -->
+        <div id="leafletMapCanvas" class="w-full lg:w-2/3 h-1/2 lg:h-full bg-slate-950 relative z-0"></div>
+
+        <!-- Telemetry Data Grid & Real-Time Operational Log Viewports -->
+        <section class="w-full lg:w-1/3 h-1/2 lg:h-full bg-[#0B0F19] border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col overflow-hidden z-10 shadow-2xl">
+            
+            <!-- Dynamic Alert Diagnostics Drawer Panel Container -->
+            <div class="p-4 border-b border-slate-800 bg-slate-900/40 shrink-0">
+                <h2 class="text-xs font-bold tracking-wider text-slate-400 uppercase mb-3">⚠️ Automated Anomaly Vector Matrix</h2>
+                <div id="anomalyAlertDrawer" class="bg-slate-950 border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 p-3 rounded-lg text-xs transition-all duration-300 flex items-center gap-3">
+                    <span id="alertIcon" class="text-base animate-bounce">🟢</span>
+                    <p id="alertTextMessage" class="font-medium tracking-wide">All internal paired telemetry monitoring points returning optimal baseline volumetric vectors.</p>
+                </div>
+            </div>
+
+            <!-- Scrollable IoT Telemetry Log Registry Grid Layout -->
+            <div class="flex-grow overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                <div>
+                    <h3 class="text-xs font-bold tracking-wider text-slate-400 uppercase mb-3 flex justify-between items-center">
+                        <span>📊 Virtual Node Checkpoint Grid</span>
+                        <span class="text-[10px] lowercase font-normal text-slate-500">Auto updates every 20s</span>
+                    </h3>
+                    
+                    <div class="overflow-hidden border border-slate-800 rounded-lg bg-slate-950">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-900 border-b border-slate-800 text-slate-400 font-semibold">
+                                    <th class="p-2.5">Junction Node</th>
+                                    <th class="p-2.5">Inflow</th>
+                                    <th class="p-2.5">Outflow</th>
+                                    <th class="p-2.5">Delta</th>
+                                </tr>
+                            </thead>
+                            <tbody id="telemetryDataRows" class="font-mono text-slate-300 divide-y divide-slate-900">
+                                <!-- Generated Dynamic Telemetry Targets Inject Output -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Crowdsourced Incidents Registry List View -->
+                <div>
+                    <h3 class="text-xs font-bold tracking-wider text-slate-400 uppercase mb-3">📍 Citizen Incident Reports Ledger</h3>
+                    <div id="incidentLedgerOutput" class="space-y-2.5">
+                        <!-- Dynamic Report Additions -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Manual Reporting Operational GeoJSON Modal Viewport Layout -->
+    <div id="reportingFormModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 transition-opacity duration-300">
+        <div class="bg-[#0F172A] border border-slate-800 max-w-md w-full rounded-xl p-6 shadow-2xl relative transform scale-95 transition-transform duration-300">
+            <button onclick="closeReportModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-sm cursor-pointer">✕</button>
+            
+            <h3 class="text-lg font-bold text-white mb-1">Log Crowdsourced Leak</h3>
+            <p class="text-xs text-slate-400 mb-5">Submits verified location telemetry logs into the operational tracking canvas.</p>
+            
+            <form id="leakReportForm" class="space-y-4" onsubmit="handleFormSubmission(event)">
+                <div class="flex gap-2">
+                    <button type="button" onclick="requestBrowserLocation()" class="w-full py-2.5 px-3 bg-slate-900 border border-slate-700 hover:bg-slate-800 text-sky-400 font-semibold text-xs rounded-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                        📍 Fetch Live Browser GPS Coordinates
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Latitude</label>
+                        <input type="number" step="any" id="formLat" required class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Longitude</label>
+                        <input type="number" step="any" id="formLng" required class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Visual Vulnerability Diagnostics Description</label>
+                    <textarea id="formDesc" rows="3" required placeholder="Describe pipeline rupture characteristics..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-sky-500 placeholder-slate-600 resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-lg tracking-wide uppercase transition shadow-lg shadow-sky-950 cursor-pointer">
+                    Inject Incident Parameters into Canvas Ledger
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main JavaScript Architecture Implementation Execution Matrix -->
+    <script>
+        const map = L.map('leafletMapCanvas', { zoomControl: false }).setView([19.2812, 72.8554], 14);
+        L.control.zoom({ position: 'topleft' }).addTo(map);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+        }).addTo(map);
+
+        let networkNodes = [
+            { id: "NODE_01", name: "Kanakia Sector Junction", lat: 19.2845, lng: 72.8562, inflow: 100, outflow: 99, status: "Normal" },
+            { id: "NODE_02", name: "Silver Park Storage Intake", lat: 19.2798, lng: 72.8591, inflow: 99, outflow: 97, status: "Normal" },
+            { id: "NODE_03", name: "Beverly Park Valve Main", lat: 19.2754, lng: 72.8532, inflow: 97, outflow: 96, status: "Normal" },
+            { id: "NODE_04", name: "Shanti Nagar Delivery Hub", lat: 19.2862, lng: 72.8485, inflow: 96, outflow: 95, status: "Normal" }
+        ];
+
+        let pipelineLayersGroup = L.layerGroup().addTo(map);
+        let automatedMapMarkerGroup = L.layerGroup().addTo(map);
+        let executionCycleCount = 0;
+
+        function drawNetworkCanvasLayers() {
+            pipelineLayersGroup.clearLayers();
+            
+            for(let i = 0; i < networkNodes.length - 1; i++) {
+                let startNode = networkNodes[i];
+                let endNode = networkNodes[i+1];
+                let differentialDelta = ((startNode.inflow - startNode.outflow) / startNode.inflow) * 100;
+                
+                let pathColorVector = "#0EA5E9"; 
+                let weightMetrics = 4;
+                let dashPattern = "0";
+
+                if (startNode.status === "Critical" || differentialDelta > 12) {
+                    pathColorVector = "#EF4444"; 
+                    weightMetrics = 6;
+                    dashPattern = "8, 8";
+                }
+
+                let polyline = L.polyline([
+                    [startNode.lat, startNode.lng],
+                    [endNode.lat, endNode.lng]
+                ], {
+                    color: pathColorVector,
+                    weight: weightMetrics,
+                    opacity: 0.85,
+                    dashArray: dashPattern
+                });
+                
+                polyline.bindPopup(`<b>Pipeline Main Link Axis</b><br>From: ${startNode.name}<br>Status Vector: ${startNode.status}`);
+                pipelineLayersGroup.addLayer(polyline);
+            }
+        }
+
+        function executeVirtualIoTTelemetryLoop() {
+            executionCycleCount++;
+            
+            networkNodes.forEach((node, index) => {
+                let baseInflow = 120 - (index * 8);
+                let variance = (Math.random() * 2.5);
+                
+                node.inflow = parseFloat((baseInflow + variance).toFixed(2));
+                
+                if (executionCycleCount % 3 === 0 && index === 1) {
+                    node.outflow = parseFloat((node.inflow * 0.83).toFixed(2)); 
+                    node.status = "Critical";
+                } else {
+                    node.outflow = parseFloat((node.inflow - (0.5 + Math.random() * 1.2)).toFixed(2));
+                    node.status = "Normal";
+                }
+            });
+
+            const anomalyDrawer = document.getElementById("anomalyAlertDrawer");
+            const alertIcon = document.getElementById("alertIcon");
+            const alertText = document.getElementById("alertTextMessage");
+            
+            let targetCriticalNode = networkNodes.find(n => n.status === "Critical");
+            
+            if (targetCriticalNode) {
+                anomalyDrawer.className = "bg-slate-950 border border-red-500/30 bg-red-500/10 text-red-400 p-3 rounded-lg text-xs transition-all duration-300 flex items-center gap-3 animate-pulse";
+                alertIcon.innerText = "🚨";
+                alertText.innerText = `CRITICAL DETECTED: Volumetric flow discrepancy exceeded 12% at ${targetCriticalNode.name}. Dispatch vector routed automatically.`;
+            } else {
+                anomalyDrawer.className = "bg-slate-950 border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 p-3 rounded-lg text-xs transition-all duration-300 flex items-center gap-3";
+                alertIcon.innerText = "🟢";
+                alertText.innerText = "All internal paired telemetry monitoring points returning optimal baseline volumetric vectors.";
+            }
+
+            renderTelemetryTableGrid();
+            drawNetworkCanvasLayers();
+        }
+
+        function renderTelemetryTableGrid() {
+            const tableBody = document.getElementById("telemetryDataRows");
+            tableBody.innerHTML = "";
+
+            networkNodes.forEach(node => {
+                let delta = parseFloat((node.inflow - node.outflow).toFixed(2));
+                let percentageDelta = ((delta / node.inflow) * 100).toFixed(1);
+                let textStateColor = node.status === "Critical" ? "text-red-400 font-bold" : "text-slate-300";
+
+                let htmlRowTemplate = `
+                    <tr class="${node.status === 'Critical' ? 'bg-red-500/5' : ''}">
+                        <td class="p-2.5 font-sans font-medium text-white">${node.name}</td>
+                        <td class="p-2.5 text-slate-400">${node.inflow} m³/s</td>
+                        <td class="p-2.5 text-slate-400">${node.outflow} m³/s</td>
+                        <td class="p-2.5 ${textStateColor}">+${percentageDelta}%</td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', htmlRowTemplate);
+            });
+        }
+
+        const modal = document.getElementById("reportingFormModal");
+
+        window.openReportModal = function() {
+            modal.style.display = "flex";
+        }
+
+        window.closeReportModal = function() {
+            modal.style.display = "none";
+            document.getElementById("leakReportForm").reset();
+        }
+
+        window.requestBrowserLocation = function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById("formLat").value = position.coords.latitude.toFixed(5);
+                        document.getElementById("formLng").value = position.coords.longitude.toFixed(5);
+                    },
+                    (error) => {
+                        alert("Geolocation request denied or unreachable. Inject parameters manually inside inputs.");
+                    }
+                );
+            } else {
+                alert("HTML5 localization engines unsupported by active framework wrapper.");
+            }
+        }
+
+        window.handleFormSubmission = function(e) {
+            e.preventDefault();
+            
+            let lat = parseFloat(document.getElementById("formLat").value);
+            let lng = parseFloat(document.getElementById("formLng").value);
+            let desc = document.getElementById("formDesc").value;
+            let targetReportId = Math.floor(1000 + Math.random() * 9000);
+
+            let criticalPinMarker = L.circleMarker([lat, lng], {
+                radius: 9,
+                fillColor: "#F97316",
+                color: "#FFF",
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.9
+            }).addTo(automatedMapMarkerGroup);
+
+            criticalPinMarker.bindPopup(`<b>Report ID: JAL-${targetReportId}</b><br>${desc}`).openPopup();
+            map.setView([lat, lng], 15);
+
+            const reportLedgerElement = document.getElementById("incidentLedgerOutput");
+            let ticketMarkupTemplate = `
+                <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg text-xs space-y-1.5 shadow-md">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-sky-400 font-bold">#JAL-${targetReportId}</span>
+                        <span class="px-2 py-0.5 text-[9px] bg-amber-500/10 text-amber-400 font-medium rounded border border-amber-500/20 uppercase tracking-wider">Unverified</span>
+                    </div>
+                    <p class="text-slate-300 font-light leading-relaxed">${desc}</p>
+                    <div class="text-[10px] text-slate-500 flex gap-3 font-mono">
+                        <span>LAT: ${lat}</span> <span>LNG: ${lng}</span>
+                    </div>
+                </div>
+            `;
+            
+            reportLedgerElement.insertAdjacentHTML('afterbegin', ticketMarkupTemplate);
+            closeReportModal();
+        }
+
+        executeVirtualIoTTelemetryLoop();
+        setInterval(executeVirtualIoTTelemetryLoop, 20000);
+    </script>
+</body>
+</html>
